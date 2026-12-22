@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank | Accounts</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">SecureBank</div>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="accounts.html">Accounts</a>
+            <a href="transfer.html">Transfer</a>
+            <a href="reports.html">Reports</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="dashboard-heading">
+            <h1>My Accounts</h1>
+            <p>View and manage your banking accounts.</p>
+        </section>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Savings Account</h3>
+                <p class="amount">₹60,000.00</p>
+                <span>Account Number: ACC1001</span>
+                <p>Account Type: Savings</p>
+                <p>Status: Active</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Current Account</h3>
+                <p class="amount">₹25,000.00</p>
+                <span>Account Number: ACC1002</span>
+                <p>Account Type: Current</p>
+                <p>Status: Active</p>
+            </div>
+
+        </section>
+
+        <section class="recent-transactions">
+            <h2>Account Information</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Account Number</th>
+                            <th>Account Type</th>
+                            <th>Balance</th>
+                            <th>Minimum Balance</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td data-label="Account Number">ACC1001</td>
+                            <td data-label="Account Type">Savings</td>
+                            <td data-label="Balance">₹60,000</td>
+                            <td data-label="Minimum Balance">₹1,000</td>
+                            <td data-label="Status">Active</td>
+                        </tr>
+
+                        <tr>
+                            <td data-label="Account Number">ACC1002</td>
+                            <td data-label="Account Type">Current</td>
+                            <td data-label="Balance">₹25,000</td>
+                            <td data-label="Minimum Balance">As per bank policy</td>
+                            <td data-label="Status">Active</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 SecureBank. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

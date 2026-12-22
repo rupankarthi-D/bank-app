@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank | Reports</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">SecureBank</div>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="accounts.html">Accounts</a>
+            <a href="transfer.html">Transfer</a>
+            <a href="reports.html">Reports</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="dashboard-heading">
+            <h1>Transaction Reports</h1>
+            <p>Monitor your banking activities and transactions.</p>
+        </section>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Total Transactions</h3>
+                <p class="amount">125</p>
+                <span>All transactions</span>
+            </div>
+
+            <div class="summary-card">
+                <h3>Total Deposits</h3>
+                <p class="amount">₹75,000</p>
+                <span>Money received</span>
+            </div>
+
+            <div class="summary-card">
+                <h3>Total Withdrawals</h3>
+                <p class="amount">₹30,000</p>
+                <span>Money spent</span>
+            </div>
+
+        </section>
+
+        <section class="recent-transactions">
+
+            <h2>Transaction History</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td data-label="Transaction ID">TXN1001</td>
+                            <td data-label="Date">01-12-2026</td>
+                            <td data-label="Description">Initial Deposit</td>
+                            <td data-label="Type">Credit</td>
+                            <td data-label="Amount">₹10,000</td>
+                            <td data-label="Status">Completed</td>
+                        </tr>
+
+                        <tr>
+                            <td data-label="Transaction ID">TXN1002</td>
+                            <td data-label="Date">05-12-2026</td>
+                            <td data-label="Description">Cash Withdrawal</td>
+                            <td data-label="Type">Debit</td>
+                            <td data-label="Amount">₹2,000</td>
+                            <td data-label="Status">Completed</td>
+                        </tr>
+
+                        <tr>
+                            <td data-label="Transaction ID">TXN1003</td>
+                            <td data-label="Date">10-12-2026</td>
+                            <td data-label="Description">Account Deposit</td>
+                            <td data-label="Type">Credit</td>
+                            <td data-label="Amount">₹5,000</td>
+                            <td data-label="Status">Completed</td>
+                        </tr>
+
+                        <tr>
+                            <td data-label="Transaction ID">TXN1004</td>
+                            <td data-label="Date">15-12-2026</td>
+                            <td data-label="Description">Fund Transfer</td>
+                            <td data-label="Type">Debit</td>
+                            <td data-label="Amount">₹3,000</td>
+                            <td data-label="Status">Completed</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 SecureBank. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank | Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">SecureBank</div>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="accounts.html">Accounts</a>
+            <a href="transfer.html">Transfer</a>
+            <a href="reports.html">Reports</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="dashboard-heading">
+            <h1>Welcome Back, Customer!</h1>
+            <p>Here is your banking overview.</p>
+        </section>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Total Balance</h3>
+                <p class="amount">₹85,000.00</p>
+                <span>Across all accounts</span>
+            </div>
+
+            <div class="summary-card">
+                <h3>Savings Account</h3>
+                <p class="amount">₹60,000.00</p>
+                <span>Account: ACC1001</span>
+            </div>
+
+            <div class="summary-card">
+                <h3>Current Account</h3>
+                <p class="amount">₹25,000.00</p>
+                <span>Account: ACC1002</span>
+            </div>
+
+        </section>
+
+        <section class="quick-actions">
+            <h2>Quick Actions</h2>
+
+            <div class="action-grid">
+                <a href="accounts.html" class="action-card">
+                    <span>01</span>
+                    <h3>View Accounts</h3>
+                    <p>Check account information.</p>
+                </a>
+
+                <a href="transfer.html" class="action-card">
+                    <span>02</span>
+                    <h3>Transfer Money</h3>
+                    <p>Transfer funds securely.</p>
+                </a>
+
+                <a href="reports.html" class="action-card">
+                    <span>03</span>
+                    <h3>View Reports</h3>
+                    <p>Review your transactions.</p>
+                </a>
+            </div>
+        </section>
+
+        <section class="recent-transactions">
+            <h2>Recent Transactions</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td data-label="Transaction ID">TXN1001</td>
+                            <td data-label="Description">Initial Deposit</td>
+                            <td data-label="Type">Credit</td>
+                            <td data-label="Amount">₹10,000</td>
+                            <td data-label="Status">Completed</td>
+                        </tr>
+
+                        <tr>
+                            <td data-label="Transaction ID">TXN1002</td>
+                            <td data-label="Description">Money Transfer</td>
+                            <td data-label="Type">Debit</td>
+                            <td data-label="Amount">₹2,000</td>
+                            <td data-label="Status">Completed</td>
+                        </tr>
+
+                        <tr>
+                            <td data-label="Transaction ID">TXN1003</td>
+                            <td data-label="Description">Cash Deposit</td>
+                            <td data-label="Type">Credit</td>
+                            <td data-label="Amount">₹5,000</td>
+                            <td data-label="Status">Completed</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 SecureBank. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>
