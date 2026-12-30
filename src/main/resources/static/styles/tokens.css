@@ -1,0 +1,159 @@
+:root {
+    /* Brand palette — Deep Midnight Navy + Royal Blue + Emerald Teal */
+    --color-navy: #0b1426;
+    --color-navy-2: #13213c;
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-primary-soft: #eff6ff;
+    --color-primary-ink: #ffffff;
+    --color-accent: #0d9488;
+    --color-accent-bright: #14b8a6;
+
+    /* Status colors */
+    --color-success: #059669;
+    --color-success-bg: #d1fae5;
+
+    --color-danger: #dc2626;
+    --color-danger-bg: #fee2e2;
+
+    --color-warning: #d97706;
+    --color-warning-bg: #fef3c7;
+
+    --color-info: #2563eb;
+    --color-info-bg: #dbeafe;
+
+    /* Surfaces & typography */
+    --color-bg: #f1f5f9;
+    --color-surface: #ffffff;
+    --color-surface-soft: #f8fafc;
+    --color-ink: #0f172a;
+    --color-muted: #64748b;
+    --color-line: #e2e8f0;
+    --color-line-strong: #cbd5e1;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 28px;
+    --space-8: 32px;
+
+    /* Typography */
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-lg: 16px;
+    --text-xl: 20px;
+    --text-2xl: 26px;
+    --text-3xl: 34px;
+
+    /* Radii */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+    --radius-full: 999px;
+
+    /* Elevation shadows */
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.03);
+    --shadow-lg: 0 20px 50px rgba(11, 20, 38, 0.14), 0 6px 16px rgba(11, 20, 38, 0.05);
+
+    /* Status badges */
+    --badge-success-ink: #047857;
+    --badge-success-bg: #d1fae5;
+
+    --badge-danger-ink: #b91c1c;
+    --badge-danger-bg: #fee2e2;
+
+    --badge-warning-ink: #b45309;
+    --badge-warning-bg: #fef3c7;
+
+    --badge-info-ink: #1d4ed8;
+    --badge-info-bg: #dbeafe;
+
+    /* Skeleton & layout */
+    --skeleton-bg: linear-gradient(
+        90deg,
+        #e2e8f0 25%,
+        #f1f5f9 37%,
+        #e2e8f0 63%
+    );
+
+    --z-shell: 30;
+    --z-modal: 100;
+    --shell-max-width: 1220px;
+}
+
+/* Form banners */
+.banner {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid transparent;
+}
+
+.banner[hidden] {
+    display: none !important;
+}
+
+.banner--success {
+    background: #ecfdf5;
+    color: #065f46;
+    border-color: #a7f3d0;
+}
+
+.banner--error {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+.banner--info {
+    background: #eff6ff;
+    color: #1e40af;
+    border-color: #bfdbfe;
+}
+
+/* Field validation */
+.field-error {
+    color: var(--color-danger);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+    border-color: var(--color-danger) !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+}
+
+button:disabled {
+    opacity: 0.65;
+    cursor: progress;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

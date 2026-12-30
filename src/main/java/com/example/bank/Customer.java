@@ -1,4 +1,6 @@
+
 package com.example.bank;
+
 public class Customer {
 
     private static int customerCounter = 1000;
@@ -8,70 +10,83 @@ public class Customer {
     private String email;
     private String phone;
 
-    // Constructor
-    public Customer(String name, String email, String phone) {
-
+    // Automatically generate a new customer ID.
+    public Customer(String name, String email) {
         this.customerId = "CUST" + (++customerCounter);
-
         this.name = name;
         this.email = email;
-        this.phone = phone;
+        this.phone = "";
     }
 
-    // Get customer ID
-    public String getCustomerId() {
+    // Constructor used when loading an existing customer from MySQL.
+    public Customer(String customerId, String name, String email) {
+        this.customerId = customerId;
+        this.name = name;
+        this.email = email;
+        this.phone = "";
+    }
+
+    public static void syncCounterFrom(String existingCustomerId) {
+        if (existingCustomerId != null &&
+                existingCustomerId.startsWith("CUST")) {
+
+            try {
+                int number = Integer.parseInt(
+                    existingCustomerId.substring(4)
+                );
+
+                if (number > customerCounter) {
+                    customerCounter = number;
+                }
+
+            } catch (NumberFormatException e) {
+                // Ignore invalid customer IDs.
+            }
+        }
+    }
+
+    public String getCustomerID() {
         return customerId;
     }
+
     public String getId() {
         return customerId;
     }
 
-    // Get customer name
     public String getName() {
         return name;
     }
 
-    // Update customer name
     public void setName(String name) {
         this.name = name;
     }
 
-    // Get email
     public String getEmail() {
         return email;
     }
 
-    // Update email
     public void setEmail(String email) {
         this.email = email;
     }
 
-    // Get phone number
     public String getPhone() {
         return phone;
     }
 
-    // Update phone number
     public void setPhone(String phone) {
         this.phone = phone;
     }
 
-    // Display customer details
     public void displayCustomerDetails() {
-
-        System.out.println("\n----- CUSTOMER DETAILS -----");
-
-        System.out.println("Customer ID : " + customerId);
-        System.out.println("Name        : " + name);
-        System.out.println("Email       : " + email);
-        System.out.println("Phone       : " + phone);
+        System.out.println("Customer ID: " + customerId);
+        System.out.println("Customer Name: " + name);
+        System.out.println("Customer Email: " + email);
     }
 
     @Override
     public String toString() {
-        return "Customer ID: " + customerId
-                + ", Name: " + name
-                + ", Email: " + email
-                + ", Phone: " + phone;
+        return "Customer ID: " + customerId +
+               ", Name: " + name +
+               ", Email: " + email;
     }
 }

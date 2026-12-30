@@ -1,93 +1,146 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SecureBank | Accounts</title>
-    <link rel="stylesheet" href="css/styles.css">
+
+    <title>Account · SecureBank</title>
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
 </head>
+
 <body>
 
-    <header class="header">
-        <div class="logo">SecureBank</div>
-        <nav>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="accounts.html">Accounts</a>
-            <a href="transfer.html">Transfer</a>
-            <a href="reports.html">Reports</a>
-            <a href="index.html">Logout</a>
-        </nav>
-    </header>
+    <app-shell brand="SecureBank" active-route="account">
 
-    <main class="dashboard-container">
+        <main class="container">
 
-        <section class="dashboard-heading">
-            <h1>My Accounts</h1>
-            <p>View and manage your banking accounts.</p>
-        </section>
+            <a href="dashboard.html" class="back-link">
+                ← Back to dashboard
+            </a>
 
-        <section class="summary-grid">
-
-            <div class="summary-card">
-                <h3>Savings Account</h3>
-                <p class="amount">₹60,000.00</p>
-                <span>Account Number: ACC1001</span>
-                <p>Account Type: Savings</p>
-                <p>Status: Active</p>
+            <div class="account-header">
+                <h1 class="page-title" id="account-title">Account</h1>
+                <span id="account-email" class="account-meta-pill">
+                    Loading...
+                </span>
             </div>
 
-            <div class="summary-card">
-                <h3>Current Account</h3>
-                <p class="amount">₹25,000.00</p>
-                <span>Account Number: ACC1002</span>
-                <p>Account Type: Current</p>
-                <p>Status: Active</p>
-            </div>
+            <section class="grid grid-3" style="margin-bottom: 24px;">
 
-        </section>
+                <kpi-card
+                    id="acc-balance"
+                    label="Available balance"
+                    currency
+                    loading>
+                </kpi-card>
 
-        <section class="recent-transactions">
-            <h2>Account Information</h2>
+                <kpi-card
+                    id="acc-owner"
+                    label="Account holder"
+                    loading>
+                </kpi-card>
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Account Number</th>
-                            <th>Account Type</th>
-                            <th>Balance</th>
-                            <th>Minimum Balance</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
+                <kpi-card
+                    id="acc-min"
+                    label="Minimum balance"
+                    currency
+                    loading>
+                </kpi-card>
 
-                    <tbody>
-                        <tr>
-                            <td data-label="Account Number">ACC1001</td>
-                            <td data-label="Account Type">Savings</td>
-                            <td data-label="Balance">₹60,000</td>
-                            <td data-label="Minimum Balance">₹1,000</td>
-                            <td data-label="Status">Active</td>
-                        </tr>
+            </section>
 
-                        <tr>
-                            <td data-label="Account Number">ACC1002</td>
-                            <td data-label="Account Type">Current</td>
-                            <td data-label="Balance">₹25,000</td>
-                            <td data-label="Minimum Balance">As per bank policy</td>
-                            <td data-label="Status">Active</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+            <section id="account-actions" class="summary-card" style="margin-bottom: 24px;" hidden>
 
-    </main>
+                <div class="section-header">
+                    <h2 class="section-title">Manage account</h2>
+                </div>
+
+                <div
+                    id="action-banner"
+                    class="banner banner--success"
+                    role="status"
+                    aria-live="polite"
+                    hidden>
+                </div>
+
+                <div class="action-grid">
+                    <form id="deposit-form" class="action-tile" novalidate>
+                        <div>
+                            <div class="action-tile-label">Add funds</div>
+                            <div class="form-group field" style="margin-bottom: 12px;">
+                                <label for="deposit-amount">Deposit ($)</label>
+                                <input
+                                    type="number"
+                                    id="deposit-amount"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="500.00"
+                                    required>
+                            </div>
+                        </div>
+                        <button type="submit" id="deposit-submit" class="login-btn btn-success">
+                            Deposit
+                        </button>
+                    </form>
+
+                    <form id="withdraw-form" class="action-tile" novalidate>
+                        <div>
+                            <div class="action-tile-label">Take funds</div>
+                            <div class="form-group field" style="margin-bottom: 12px;">
+                                <label for="withdraw-amount">Withdraw ($)</label>
+                                <input
+                                    type="number"
+                                    id="withdraw-amount"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="200.00"
+                                    required>
+                            </div>
+                        </div>
+                        <button type="submit" id="withdraw-submit" class="login-btn btn-secondary">
+                            Withdraw
+                        </button>
+                    </form>
+
+                    <div id="interest-box" class="action-tile" hidden>
+                        <div>
+                            <div class="action-tile-label">Savings interest</div>
+                            <p class="muted" style="font-size:13.5px; margin:2px 0 14px;">
+                                Add 4% annual interest to this savings balance.
+                            </p>
+                        </div>
+                        <button type="button" id="interest-btn" class="login-btn btn-primary">
+                            Add interest (4%)
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <section>
+                <div class="section-header">
+                    <h2 class="section-title">Statement</h2>
+                </div>
+
+                <statement-ledger
+                    id="ledger"
+                    currency="$"
+                    highlight-top="3">
+                </statement-ledger>
+            </section>
+
+        </main>
+
+    </app-shell>
 
     <footer class="footer">
-        <p>© 2026 SecureBank. All Rights Reserved.</p>
+        <p>SecureBank · 2026</p>
     </footer>
+
+    <script type="module" src="js/page-account.js"></script>
 
 </body>
 </html>

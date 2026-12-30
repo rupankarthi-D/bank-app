@@ -2,20 +2,18 @@
 
 ## 1. Project Information
 
-**Project Name:** Bank Management System  
-**Phase:** Phase 4 – Final ER Model  
-**Database:** MySQL  
-**Database Name:** bank
+**Project Name:** Bank Management System (SecureBank)  
+**Updated:** Phase 11 / 12 (aligned with MySQL 8 schema in `sql/full_schema.sql`)  
+**Database:** MySQL 8 (`bank`)
 
 ## 2. Overview
 
-The Bank Management System uses a relational database consisting of three main entities:
+The database consists of four tables:
 
-- CUSTOMER
-- ACCOUNT
-- TRANSACTION
-
-The database maintains customer information, bank account details, and transaction records. Each customer can own multiple accounts, and each account can have multiple transactions.
+- `customer` — user profiles, BCrypt password hashes, and RBAC roles (`CUSTOMER`, `TELLER`, `ADMIN`)
+- `account` — single-table inheritance for `SAVINGS` and `CURRENT` accounts with optimistic locking (`version`)
+- `transaction` — immutable transaction ledger per account
+- `idempotency_key` — request deduplication records for `POST /api/v1/transactions/transfer`
 
 ## 3. Entity Relationship Diagram
 
@@ -25,100 +23,91 @@ erDiagram
     ACCOUNT ||--o{ TRANSACTION : records
 
     CUSTOMER {
-        int id PK
-        string name
-        string email UK
-        string password_hash
-        string role
+        varchar(32) id PK
+        varchar(120) name
+        varchar(190) email UK
+        varchar(255) password_hash
+        enum role "CUSTOMER | TELLER | ADMIN"
         datetime created_at
     }
 
     ACCOUNT {
-        string account_number PK
-        int customer_id FK
-        string account_type
-        decimal balance
-        decimal overdraft_limit
+        varchar(32) account_number PK
+        varchar(32) customer_id FK
+        enum account_type "SAVINGS | CURRENT"
+        decimal(15_2) balance
+        decimal(15_2) overdraft_limit "NULL for SAVINGS"
+        bigint version "Optimistic lock"
         datetime created_at
     }
 
     TRANSACTION {
-        int id PK
-        string account_number FK
-        string tx_type
-        decimal amount
-        decimal balance_after
-        string description
+        bigint id PK
+        varchar(32) account_number FK
+        enum tx_type "DEPOSIT | WITHDRAW | TRANSFER_IN | TRANSFER_OUT | INTEREST"
+        decimal(15_2) amount
+        decimal(15_2) balance_after
+        varchar(255) description
         datetime created_at
+    }
+
+    IDEMPOTENCY_KEY {
+        varchar(64) key_value PK
+        varchar(128) endpoint
+        varchar(64) request_hash
+        text response_json
+        datetime created_at
+        datetime expires_at
     }
 ```
 
 ## 4. Entity Descriptions
 
-### 4.1 CUSTOMER
+### 4.1 `customer`
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `VARCHAR(32)` PK | e.g. `U001`, `U002`, `C001`, `CUST1001` |
+| `name` | `VARCHAR(120)` NOT NULL | Display name |
+| `email` | `VARCHAR(190)` UNIQUE NOT NULL | Login identifier & JWT `sub` claim |
+| `password_hash` | `VARCHAR(255)` NULL | BCrypt hash (`$2a$` / `$2b$`) |
+| `role` | `ENUM('CUSTOMER','TELLER','ADMIN')` | Defaults to `'CUSTOMER'` |
+| `created_at` | `DATETIME` NOT NULL | Creation timestamp |
 
-Stores customer and authentication information.
+### 4.2 `account`
+| Column | Type | Notes |
+|---|---|---|
+| `account_number` | `VARCHAR(32)` PK | e.g. `ACC1001` |
+| `customer_id` | `VARCHAR(32)` FK | References `customer(id)` (`ON UPDATE/DELETE CASCADE`) |
+| `account_type` | `ENUM('SAVINGS','CURRENT')` | JPA discriminator column |
+| `balance` | `DECIMAL(15,2)` NOT NULL | Current balance |
+| `overdraft_limit` | `DECIMAL(15,2)` NULL | Non-negative check; used by `CURRENT` accounts |
+| `version` | `BIGINT` NOT NULL DEFAULT 0 | JPA `@Version` optimistic lock |
+| `created_at` | `DATETIME` NOT NULL | Creation timestamp |
 
-| Attribute | Description |
-|---|---|
-| id | Primary key |
-| name | Customer name |
-| email | Customer email; unique |
-| password_hash | Hashed login password; nullable |
-| role | CUSTOMER or ADMIN |
-| created_at | Customer creation timestamp |
+### 4.3 `transaction`
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `BIGINT` AUTO_INCREMENT PK | Sequence id |
+| `account_number` | `VARCHAR(32)` FK | References `account(account_number)` |
+| `tx_type` | `ENUM(...)` NOT NULL | `DEPOSIT`, `WITHDRAW`, `TRANSFER_IN`, `TRANSFER_OUT`, `INTEREST` |
+| `amount` | `DECIMAL(15,2)` NOT NULL | Positive check (`amount > 0`) |
+| `balance_after` | `DECIMAL(15,2)` NOT NULL | Running balance snapshot |
+| `description` | `VARCHAR(255)` NULL | Human-readable note |
+| `created_at` | `DATETIME` NOT NULL | Timestamp |
 
-### 4.2 ACCOUNT
+### 4.4 `idempotency_key`
+| Column | Type | Notes |
+|---|---|---|
+| `key_value` | `VARCHAR(64)` PK | Client `Idempotency-Key` header |
+| `endpoint` | `VARCHAR(128)` NOT NULL | Target endpoint |
+| `request_hash` | `VARCHAR(64)` NOT NULL | Payload hash for conflict detection |
+| `response_json` | `TEXT` NOT NULL | Cached JSON response |
+| `created_at` | `DATETIME` NOT NULL | Stored timestamp |
+| `expires_at` | `DATETIME` NOT NULL | Indexed expiry timestamp |
 
-Stores customer bank account information.
-
-| Attribute | Description |
-|---|---|
-| account_number | Primary key |
-| customer_id | Foreign key referencing CUSTOMER |
-| account_type | SAVINGS or CURRENT |
-| balance | Current account balance |
-| overdraft_limit | Nullable; applicable to current accounts |
-| created_at | Account creation timestamp |
-
-### 4.3 TRANSACTION
-
-Stores all account transaction records.
-
-| Attribute | Description |
-|---|---|
-| id | Primary key |
-| account_number | Foreign key referencing ACCOUNT |
-| tx_type | Transaction type |
-| amount | Transaction amount |
-| balance_after | Balance after the transaction |
-| description | Transaction description |
-| created_at | Transaction timestamp |
-
-## 5. Relationships
-
-1. **CUSTOMER – ACCOUNT:** One customer can own multiple accounts. Each account belongs to one customer.
-2. **ACCOUNT – TRANSACTION:** One account can have multiple transactions. Each transaction belongs to one account.
-
-## 6. Database Constraints
-
-- Customer email must be unique.
-- Customer role defaults to CUSTOMER.
-- Password hash is nullable to maintain compatibility with existing console-created customers.
-- Account customer_id references CUSTOMER.
-- Transaction account_number references ACCOUNT.
-- Existing account-type and transaction-type rules are retained.
-- Appropriate indexes support account and transaction queries.
-
-## 7. Design Notes
-
-- The database uses three main entities.
-- No separate authentication table is introduced.
-- The password is stored as a hash, never as plain text.
-- The overdraft_limit column is nullable and is relevant to CURRENT accounts.
-- The account and transaction records maintain their relationships through foreign keys.
-- The same database supports the existing Java console application and the future web application.
-
-## 8. Conclusion
-
-The final ER model provides a structured and normalized database design for the Bank Management System. It supports customer management, savings and current accounts, transaction history, authentication preparation, and reporting.
+## 5. Relationships & Constraints
+- One `customer` owns zero or more `account` records (`1:N`).
+- One `account` records zero or more `transaction` entries (`1:N`).
+- Unique email constraint on `customer(email)`.
+- Positive amount constraint on `transaction(amount)`.
+- Non-negative overdraft constraint on `account(overdraft_limit)`.

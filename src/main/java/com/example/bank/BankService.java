@@ -33,30 +33,46 @@ public class BankService {
 
     public void deposit(String accountNumber, double amount)
             throws AccountNotFoundException {
-        repository.findByNumber(accountNumber).deposit(amount);
+        Account account = repository.findByNumber(accountNumber);
+        account.deposit(amount);
+        repository.save(account);
     }
 
     public void withdraw(String accountNumber, double amount)
             throws AccountNotFoundException, InsufficientFundsException {
-        repository.findByNumber(accountNumber).withdraw(amount);
+        Account account = repository.findByNumber(accountNumber);
+        account.withdraw(amount);
+        repository.save(account);
     }
 
     public void transfer(String fromAcc, String toAcc, double amount)
             throws AccountNotFoundException, InsufficientFundsException {
+        if (fromAcc.equals(toAcc)) {
+            throw new IllegalArgumentException(
+                    "Source and destination accounts must be different"
+            );
+        }
+
         Account from = repository.findByNumber(fromAcc);
         Account to   = repository.findByNumber(toAcc);
 
         from.withdraw(amount);
-        to.deposit(amount);
-
-        from.addTransaction(TransactionType.TRANSFER_OUT, amount,
+        from.retypeLastTransaction(TransactionType.TRANSFER_OUT,
                 "Transfer to " + toAcc);
-        to.addTransaction(TransactionType.TRANSFER_IN, amount,
+
+        to.deposit(amount);
+        to.retypeLastTransaction(TransactionType.TRANSFER_IN,
                 "Transfer from " + fromAcc);
+
+        repository.saveAll(List.of(from, to));
     }
 
     public double checkBalance(String accountNumber) throws AccountNotFoundException {
         return repository.findByNumber(accountNumber).getBalance();
+    }
+
+    public Account getAccount(String accountNumber) throws AccountNotFoundException {
+        return repository.findByNumber(accountNumber);
     }
 
     public List<Transaction> getStatement(String accountNumber)
@@ -76,6 +92,7 @@ public class BankService {
         Account a = repository.findByNumber(accountNumber);
         if (a instanceof SavingsAccount sa) {
             sa.applyInterest();
+            repository.save(sa);
         } else {
             throw new IllegalArgumentException("Interest applies only to savings accounts");
         }

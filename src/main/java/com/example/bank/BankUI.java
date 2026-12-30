@@ -177,10 +177,16 @@ public class BankUI {
     // ---------- input helpers ----------
 
     private Customer readCustomer() {
-        String id    = read("Customer ID: ");
-        String name  = read("Customer name: ");
+
+        String name = read("Customer name: ");
         String email = read("Customer email: ");
-        return new Customer(id, name, email);
+
+        Customer customer = new Customer(name, email);
+
+        System.out.println("Generated Customer ID: "
+                + customer.getCustomerID());
+
+        return customer;
     }
 
     private String read(String prompt) {

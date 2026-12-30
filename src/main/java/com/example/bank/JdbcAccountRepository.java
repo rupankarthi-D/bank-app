@@ -1,17 +1,18 @@
 package com.example.bank;
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class JdbcAccountRepository implements AccountRepository {
 
     // Keeps one Account object per account number in this application.
-    private final Map<String, Account> cache = new HashMap<>();
+    private final Map<String, Account> cache = new ConcurrentHashMap<>();
 
     public JdbcAccountRepository() {
         syncAccountCounter();
+        syncCustomerCounter();
     }
 
     // Save an account and its transaction history.
@@ -45,16 +46,41 @@ public class JdbcAccountRepository implements AccountRepository {
         }
     }
 
-    // Find an account using its account number.
+    // Save multiple accounts atomically inside a single database transaction.
+    @Override
+    public void saveAll(List<Account> accounts) {
+        if (accounts == null || accounts.isEmpty()) {
+            return;
+        }
+
+        try (Connection conn = DatabaseConfig.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try {
+                for (Account account : accounts) {
+                    upsertCustomer(conn, account.getCustomer());
+                    upsertAccount(conn, account);
+                    replaceTransactions(conn, account);
+                }
+
+                conn.commit();
+
+                for (Account account : accounts) {
+                    cache.put(account.getAccountNumber(), account);
+                }
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("saveAll() failed", e);
+        }
+    }
+
+    // Find an account using its account number (always reads fresh data from MySQL).
     @Override
     public Account findByNumber(String accountNumber)
             throws AccountNotFoundException {
-
-        Account cached = cache.get(accountNumber);
-
-        if (cached != null) {
-            return cached;
-        }
 
         String sql =
                 "SELECT a.*, c.name AS c_name, c.email AS c_email " +
@@ -161,21 +187,37 @@ public class JdbcAccountRepository implements AccountRepository {
         return result;
     }
 
-    // Delete an account.
+    // Delete an account and its transaction history.
     @Override
     public void delete(String accountNumber) {
 
-        String sql =
+        String deleteTxSql =
+                "DELETE FROM `transaction` WHERE account_number = ?";
+        String deleteAccSql =
                 "DELETE FROM account WHERE account_number = ?";
 
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = DatabaseConfig.getConnection()) {
 
-            ps.setString(1, accountNumber);
+            conn.setAutoCommit(false);
 
-            ps.executeUpdate();
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(deleteTxSql)) {
+                    ps.setString(1, accountNumber);
+                    ps.executeUpdate();
+                }
 
-            cache.remove(accountNumber);
+                try (PreparedStatement ps = conn.prepareStatement(deleteAccSql)) {
+                    ps.setString(1, accountNumber);
+                    ps.executeUpdate();
+                }
+
+                conn.commit();
+                cache.remove(accountNumber);
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
 
         } catch (SQLException e) {
 
@@ -246,6 +288,8 @@ public class JdbcAccountRepository implements AccountRepository {
 
                 while (rs.next()) {
 
+                    Timestamp createdAt = rs.getTimestamp("created_at");
+
                     list.add(new Transaction(
                             accountNumber,
                             TransactionType.valueOf(
@@ -254,8 +298,9 @@ public class JdbcAccountRepository implements AccountRepository {
                             rs.getDouble("amount"),
                             rs.getDouble("balance_after"),
                             rs.getString("description"),
-                            rs.getTimestamp("created_at")
-                                    .toLocalDateTime()
+                            createdAt != null
+                                    ? createdAt.toLocalDateTime()
+                                    : java.time.LocalDateTime.now()
                     ));
                 }
             }
@@ -276,7 +321,7 @@ public class JdbcAccountRepository implements AccountRepository {
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, customer.getId());
+            ps.setString(1, customer.getCustomerID());
             ps.setString(2, customer.getName());
             ps.setString(3, customer.getEmail());
 
@@ -306,7 +351,7 @@ public class JdbcAccountRepository implements AccountRepository {
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, account.getAccountNumber());
-            ps.setString(2, account.getCustomer().getId());
+            ps.setString(2, account.getCustomer().getCustomerID());
             ps.setString(3, account.getType().name());
             ps.setDouble(4, account.getBalance());
 
@@ -359,6 +404,27 @@ public class JdbcAccountRepository implements AccountRepository {
             }
 
             ps.executeBatch();
+        }
+    }
+ // Synchronize customer ID counter with MySQL.
+    private void syncCustomerCounter() {
+
+        String sql = "SELECT id FROM customer";
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+
+            while (rs.next()) {
+                Customer.syncCounterFrom(rs.getString("id"));
+            }
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "Warning: could not sync customer counter - "
+                    + e.getMessage()
+            );
         }
     }
 

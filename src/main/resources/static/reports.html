@@ -1,123 +1,112 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SecureBank | Reports</title>
-    <link rel="stylesheet" href="css/styles.css">
+
+    <title>Reports · SecureBank</title>
+
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/styles.css">
+
+    <script type="module" src="js/page-reports.js"></script>
 </head>
 
 <body>
 
-    <header class="header">
-        <div class="logo">SecureBank</div>
+    <app-shell brand="SecureBank" active-route="reports">
 
-        <nav>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="accounts.html">Accounts</a>
-            <a href="transfer.html">Transfer</a>
-            <a href="reports.html">Reports</a>
-            <a href="index.html">Logout</a>
-        </nav>
-    </header>
+        <main class="container">
 
-    <main class="dashboard-container">
+            <a href="dashboard.html" class="back-link">
+                ← Back to dashboard
+            </a>
 
-        <section class="dashboard-heading">
-            <h1>Transaction Reports</h1>
-            <p>Monitor your banking activities and transactions.</p>
-        </section>
+            <section class="dashboard-heading">
+                <h1>Reports</h1>
+                <p>
+                    Balances, deposits, and your largest transactions.
+                </p>
+            </section>
 
-        <section class="summary-grid">
+            <section class="recent-transactions">
+                <report-toolbar
+                    id="report-toolbar"
+                    threshold="5000"
+                    top-n="3">
+                </report-toolbar>
+            </section>
 
-            <div class="summary-card">
-                <h3>Total Transactions</h3>
-                <p class="amount">125</p>
-                <span>All transactions</span>
-            </div>
+            <section class="summary-grid">
+                <div class="report-card">
+                    <h2 style="font-size:15px; font-weight:600; margin-bottom:14px;">Total balance by type</h2>
+                    <div id="bars-totals" class="bar-list">
+                        <p class="muted">Loading...</p>
+                    </div>
+                </div>
 
-            <div class="summary-card">
-                <h3>Total Deposits</h3>
-                <p class="amount">₹75,000</p>
-                <span>Money received</span>
-            </div>
+                <div class="report-card">
+                    <h2 style="font-size:15px; font-weight:600; margin-bottom:14px;">Total deposits by type</h2>
+                    <div id="bars-deposits" class="bar-list">
+                        <p class="muted">Loading...</p>
+                    </div>
+                </div>
+            </section>
 
-            <div class="summary-card">
-                <h3>Total Withdrawals</h3>
-                <p class="amount">₹30,000</p>
-                <span>Money spent</span>
-            </div>
+            <section class="recent-transactions">
+                <h2>High-value accounts</h2>
 
-        </section>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Type</th>
+                                <th class="right">Balance</th>
+                                <th>Owner</th>
+                            </tr>
+                        </thead>
 
-        <section class="recent-transactions">
+                        <tbody id="high-body">
+                            <tr>
+                                <td colspan="4" class="muted">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-            <h2>Transaction History</h2>
+            <section class="recent-transactions">
+                <h2>Top transactions</h2>
 
-            <div class="table-wrapper">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Account</th>
+                                <th>Type</th>
+                                <th class="right">Amount</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Transaction ID</th>
-                            <th>Date</th>
-                            <th>Description</th>
-                            <th>Type</th>
-                            <th>Amount</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
+                        <tbody id="top-body">
+                            <tr>
+                                <td colspan="6" class="muted">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-                    <tbody>
+        </main>
 
-                        <tr>
-                            <td data-label="Transaction ID">TXN1001</td>
-                            <td data-label="Date">01-12-2026</td>
-                            <td data-label="Description">Initial Deposit</td>
-                            <td data-label="Type">Credit</td>
-                            <td data-label="Amount">₹10,000</td>
-                            <td data-label="Status">Completed</td>
-                        </tr>
-
-                        <tr>
-                            <td data-label="Transaction ID">TXN1002</td>
-                            <td data-label="Date">05-12-2026</td>
-                            <td data-label="Description">Cash Withdrawal</td>
-                            <td data-label="Type">Debit</td>
-                            <td data-label="Amount">₹2,000</td>
-                            <td data-label="Status">Completed</td>
-                        </tr>
-
-                        <tr>
-                            <td data-label="Transaction ID">TXN1003</td>
-                            <td data-label="Date">10-12-2026</td>
-                            <td data-label="Description">Account Deposit</td>
-                            <td data-label="Type">Credit</td>
-                            <td data-label="Amount">₹5,000</td>
-                            <td data-label="Status">Completed</td>
-                        </tr>
-
-                        <tr>
-                            <td data-label="Transaction ID">TXN1004</td>
-                            <td data-label="Date">15-12-2026</td>
-                            <td data-label="Description">Fund Transfer</td>
-                            <td data-label="Type">Debit</td>
-                            <td data-label="Amount">₹3,000</td>
-                            <td data-label="Status">Completed</td>
-                        </tr>
-
-                    </tbody>
-                </table>
-
-            </div>
-
-        </section>
-
-    </main>
+    </app-shell>
 
     <footer class="footer">
-        <p>© 2026 SecureBank. All Rights Reserved.</p>
+        <p>SecureBank · 2026</p>
     </footer>
 
 </body>

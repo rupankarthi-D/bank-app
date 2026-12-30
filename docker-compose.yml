@@ -1,0 +1,60 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: bank
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Init scripts executed in alphabetical order on first boot.
+      # Uses consolidated full schema (includes version, idempotency_key, TELLER role).
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Exposed on host port 3307 by default to avoid conflicting with a local MySQL on 3306.
+      # Inside Docker, bankops-api still connects to mysql:3306.
+      - "${MYSQL_HOST_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  bankops-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      BANK_DB_URL: jdbc:mysql://mysql:3306/bank?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      BANK_DB_USER: ${BANK_DB_USER:-root}
+      BANK_DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      BANK_JWT_SECRET: ${BANK_JWT_SECRET:?Set BANK_JWT_SECRET (32+ bytes) in .env}
+      BANK_CORS_ALLOWED_ORIGINS: ${BANK_CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  bankops-web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      bankops-api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8081}:80"
+
+volumes:
+  mysql_data:

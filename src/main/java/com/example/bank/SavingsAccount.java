@@ -6,14 +6,17 @@ public class SavingsAccount extends Account {
 
     // Creates a new savings account
     public SavingsAccount(Customer customer, double initialDeposit) {
-        super(customer, initialDeposit);
+        super(customer, requireMinBalance(initialDeposit));
+    }
 
+    private static double requireMinBalance(double initialDeposit) {
         if (initialDeposit < MIN_BALANCE) {
             throw new IllegalArgumentException(
                     "Savings account requires minimum initial deposit of "
                             + MIN_BALANCE
             );
         }
+        return initialDeposit;
     }
 
     // Restores an existing savings account from the database

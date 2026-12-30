@@ -1,0 +1,10 @@
+START HERE
+==========
+1. Extract this ZIP.
+2. Import the extracted bank-app folder into Eclipse via File > Import > Maven > Existing Maven Projects.
+3. Update Maven project dependencies.
+4. Run com.example.bank.BankWebApplication.
+5. Browse to http://localhost:8080/
+
+Read README_ECLIPSE.md for full instructions and database notes.
+The frontend starts in mock mode by default; mock data is not persisted to MySQL.

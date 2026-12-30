@@ -78,6 +78,20 @@ public abstract class Account {
         );
     }
 
+    // Reclassify the most recent transaction (e.g., WITHDRAW/DEPOSIT -> TRANSFER_OUT/TRANSFER_IN)
+    void retypeLastTransaction(TransactionType type, String description) {
+        int last = transactions.size() - 1;
+        Transaction prev = transactions.get(last);
+        transactions.set(last, new Transaction(
+                prev.getAccountNumber(),
+                type,
+                prev.getAmount(),
+                prev.getBalanceAfter(),
+                description,
+                prev.getTimestamp()
+        ));
+    }
+
     // Validate transaction amount
     protected void validateAmount(double amount) {
 

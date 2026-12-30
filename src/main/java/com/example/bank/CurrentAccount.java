@@ -8,15 +8,23 @@ public class CurrentAccount extends Account {
                           double initialDeposit,
                           double overdraftLimit) {
 
-        super(customer, initialDeposit);
+        super(customer, requireValidInitialDeposit(initialDeposit, overdraftLimit));
+        this.overdraftLimit = overdraftLimit;
+    }
 
+    private static double requireValidInitialDeposit(double initialDeposit,
+                                                     double overdraftLimit) {
+        if (initialDeposit < 0) {
+            throw new IllegalArgumentException(
+                    "Initial deposit cannot be negative"
+            );
+        }
         if (overdraftLimit < 0) {
             throw new IllegalArgumentException(
                     "Overdraft limit cannot be negative"
             );
         }
-
-        this.overdraftLimit = overdraftLimit;
+        return initialDeposit;
     }
 
     // Restores an existing current account from the database
